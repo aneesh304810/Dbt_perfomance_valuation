@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  # =============================================================================
+  # WORST CASE
+  # =============================================================================
+  - name: wc_01_scd2_full_snapshot
+    description: "Worst-case SCD2 full snapshot rebuild against unpartitioned table"
+    columns:
+      - name: position_id
+        tests:
+          - not_null
+      - name: account_id
+        tests:
+          - not_null
+
+  - name: wc_02_incremental_no_partition
+    description: "Worst-case incremental with broken partition pruning"
+    columns:
+      - name: transaction_id
+        tests:
+          - unique
+          - not_null
+
+  - name: wc_03f_dag_layer_6
+    description: "Final layer of the 6-layer blocking DAG chain"
+    columns:
+      - name: transaction_id
+        tests:
+          - unique
+          - not_null
+
+  - name: wc_04_cross_schema_bad_stats
+    description: "Worst-case cross-schema join with stale stats and bad join order"
+
+  - name: wc_05_fullrefresh_partitioned
+    description: "Worst-case full-refresh on partitioned fact table — destroys partitioning"
+    columns:
+      - name: position_id
+        tests:
+          - not_null
+
+  - name: wc_06_unbounded_window
+    description: "Worst-case unbounded window functions on unindexed table"
+    columns:
+      - name: accrual_id
+        tests:
+          - unique
+          - not_null
+
+  # =============================================================================
+  # OPTIMIZED
+  # =============================================================================
+  - name: opt_01_scd2_incremental
+    description: "Optimized incremental SCD2 with partition pruning"
+    columns:
+      - name: position_id
+        tests:
+          - not_null
+
+  - name: opt_02_incremental_partitioned
+    description: "Optimized partition-aligned incremental"
+    columns:
+      - name: transaction_id
+        tests:
+          - unique
+          - not_null
+
+  - name: opt_03_dag_with_views
+    description: "Optimized single-CTE replacement for the 6-layer chain"
+    columns:
+      - name: transaction_id
+        tests:
+          - unique
+          - not_null
+
+  - name: opt_04_cross_schema_with_hints
+    description: "Optimized cross-schema with fresh stats + explicit hints"
+
+  - name: opt_05_partitioned_insert
+    description: "Optimized incremental insert preserving partition structure"
+    columns:
+      - name: position_id
+        tests:
+          - not_null
+
+  - name: opt_06_indexed_window
+    description: "Optimized window functions on indexed partitioned table"
+    columns:
+      - name: accrual_id
+        tests:
+          - unique
+          - not_null
+
+  - name: benchmark_summary
+    description: "Side-by-side runtime comparison of worst-case vs optimized scenarios"

@@ -1,0 +1,76 @@
+name: 'dbt_oracle_perf_poc'
+version: '1.0.0'
+config-version: 2
+
+profile: 'oracle_perf_poc'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+quoting:
+  database: false
+  schema: false
+  identifier: false
+
+vars:
+  # Toggle this to switch between simulating bad / good optimizer state
+  simulate_stale_stats: false
+  benchmark_run_id: "{{ run_started_at.strftime('%Y%m%d_%H%M%S') }}"
+
+models:
+  dbt_oracle_perf_poc:
+    +database: "FREEPDB1"
+
+    staging:
+      +schema: "DBT_POC"
+      +materialized: view
+      +tags: ["staging"]
+
+    worst_case:
+      +schema: "DBT_POC"
+      +materialized: table
+      +tags: ["worst_case", "benchmark"]
+      +pre-hook:
+        - "{{ start_timing(this) }}"
+      +post-hook:
+        - "{{ log_timing(this, 'worst_case') }}"
+
+    optimized:
+      +schema: "DBT_POC"
+      +tags: ["optimized", "benchmark"]
+      +pre-hook:
+        - "{{ start_timing(this) }}"
+      +post-hook:
+        - "{{ log_timing(this, 'optimized') }}"
+
+    benchmarks:
+      +schema: "DBT_POC"
+      +materialized: view
+
+seeds:
+  dbt_oracle_perf_poc:
+    +schema: "DBT_POC"
+    +quote_columns: false
+    dim_accounts:
+      +column_types:
+        account_id: NUMBER(10)
+        account_name: VARCHAR2(100)
+        client_id: NUMBER(10)
+    dim_securities:
+      +column_types:
+        security_id: NUMBER(10)
+        cusip: VARCHAR2(9)
+        isin: VARCHAR2(12)
+    dim_portfolios:
+      +column_types:
+        portfolio_id: NUMBER(10)
+        portfolio_name: VARCHAR2(100)

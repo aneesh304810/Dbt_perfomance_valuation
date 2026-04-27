@@ -1,0 +1,4 @@
+-- Reserved for future snapshot models.
+-- The optimized SCD2 in models/optimized/opt_01_scd2_incremental.sql
+-- demonstrates the snapshot pattern via incremental materialization,
+-- which is the recommended approach on Oracle.

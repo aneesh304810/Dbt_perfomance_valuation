@@ -1,0 +1,16 @@
+oracle_perf_poc:
+  target: dev
+  outputs:
+    dev:
+      type: oracle
+      user: dbt_poc
+      password: PocPassword1
+      host: localhost
+      port: 1521
+      service: FREEPDB1
+      schema: DBT_POC
+      threads: 4
+      retry_count: 1
+      retry_on_query_error: false
+      # For Oracle Instant Client
+      # config_dir: /opt/oracle/instantclient_21_12/network/admin
